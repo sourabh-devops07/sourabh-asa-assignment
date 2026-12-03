@@ -1,0 +1,15 @@
+.git
+.github
+**/__pycache__
+**/*.pyc
+*.db
+.venv
+venv
+.env
+.env.*
+tests
+notify
+helm
+docs
+reports
+*.md

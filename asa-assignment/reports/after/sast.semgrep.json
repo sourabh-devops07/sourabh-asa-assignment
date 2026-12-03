@@ -1,0 +1,263 @@
+{
+  "version": "1.188.0",
+  "results": [
+    {
+      "check_id": "sg.generic.secrets.gitleaks.generic-api-key",
+      "path": "notify/src/config.js",
+      "start": {
+        "line": 6,
+        "col": 17,
+        "offset": 224
+      },
+      "end": {
+        "line": 6,
+        "col": 45,
+        "offset": 252
+      },
+      "extra": {
+        "message": "A gitleaks generic-api-key was detected which attempts to identify hard-coded credentials.  It is not recommended to store credentials in source-code, as this risks secrets being leaked  and used by either an internal or external malicious adversary. It is recommended to use  environment variables to securely provide credentials or retrieve credentials from a  secure vault or HSM (Hardware Security Module). This rule can introduce a lot of false positives,  it is not recommended to be used in PR comments.",
+        "metadata": {
+          "likelihood": "LOW",
+          "impact": "MEDIUM",
+          "confidence": "LOW",
+          "category": "security",
+          "cwe": [
+            "CWE-798: Use of Hard-coded Credentials"
+          ],
+          "cwe2021-top25": true,
+          "cwe2022-top25": true,
+          "owasp": [
+            "A07:2021 - Identification and Authentication Failures",
+            "A07:2025 - Authentication Failures"
+          ],
+          "references": [
+            "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+          ],
+          "source-rule-url": "https://github.com/zricethezav/gitleaks/tree/master/cmd/generate/config/rules",
+          "subcategory": [
+            "vuln"
+          ],
+          "technology": [
+            "gitleaks"
+          ]
+        },
+        "severity": "INFO",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "sg.javascript.lang.correctness.useless-assignment",
+      "path": "notify/src/index.js",
+      "start": {
+        "line": 2,
+        "col": 1,
+        "offset": 36
+      },
+      "end": {
+        "line": 3,
+        "col": 45,
+        "offset": 127
+      },
+      "extra": {
+        "message": "`const` is assigned twice; the first assignment is useless",
+        "metadata": {
+          "category": "correctness",
+          "technology": [
+            "javascript"
+          ]
+        },
+        "severity": "INFO",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "sg.javascript.express.security.audit.express-check-csurf-middleware-usage",
+      "path": "notify/src/index.js",
+      "start": {
+        "line": 6,
+        "col": 7,
+        "offset": 172
+      },
+      "end": {
+        "line": 6,
+        "col": 22,
+        "offset": 187
+      },
+      "extra": {
+        "message": "A CSRF middleware was not detected in your express application. Ensure you are either using one such as `csurf` or `csrf` (see rule references) and/or you are properly doing CSRF validation in your routes with a token or cookies.",
+        "metadata": {
+          "category": "security",
+          "references": [
+            "https://www.npmjs.com/package/csurf",
+            "https://www.npmjs.com/package/csrf",
+            "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+          ],
+          "cwe": [
+            "CWE-352: Cross-Site Request Forgery (CSRF)"
+          ],
+          "owasp": [
+            "A01:2021 - Broken Access Control",
+            "A01:2025 - Broken Access Control"
+          ],
+          "technology": [
+            "javascript",
+            "typescript",
+            "express"
+          ],
+          "cwe2022-top25": true,
+          "cwe2021-top25": true,
+          "subcategory": [
+            "audit"
+          ],
+          "likelihood": "LOW",
+          "impact": "HIGH",
+          "confidence": "LOW"
+        },
+        "severity": "INFO",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "sg.javascript.express.security.express-data-exfiltration",
+      "path": "notify/src/index.js",
+      "start": {
+        "line": 26,
+        "col": 15,
+        "offset": 709
+      },
+      "end": {
+        "line": 26,
+        "col": 42,
+        "offset": 736
+      },
+      "extra": {
+        "message": "Depending on the context, user control data in `Object.assign` can cause web response to include data that it should not have or can lead to a mass assignment vulnerability.",
+        "metadata": {
+          "owasp": [
+            "A08:2021 - Software and Data Integrity Failures",
+            "A08:2025 - Software or Data Integrity Failures"
+          ],
+          "cwe": [
+            "CWE-915: Improperly Controlled Modification of Dynamically-Determined Object Attributes"
+          ],
+          "references": [
+            "https://en.wikipedia.org/wiki/Mass_assignment_vulnerability",
+            "https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html"
+          ],
+          "category": "security",
+          "technology": [
+            "express"
+          ],
+          "subcategory": [
+            "audit"
+          ],
+          "likelihood": "LOW",
+          "impact": "MEDIUM",
+          "confidence": "LOW"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "app/__init__.py",
+      "app/auth.py",
+      "app/config.py",
+      "app/database.py",
+      "app/main.py",
+      "app/models.py",
+      "app/share.py",
+      "notify/src/config.js",
+      "notify/src/dispatcher.js",
+      "notify/src/index.js"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.31204700469970703,
+    "profiling_times": {
+      "config_time": 37.923065185546875,
+      "core_time": 1.0189878940582275,
+      "ignores_time": 0.0007245540618896484,
+      "total_time": 38.947206020355225
+    },
+    "parsing_time": {
+      "total_time": 0.027426719665527344,
+      "per_file_time": {
+        "mean": 8.336388956087342e-05,
+        "std_dev": 5.782600097318012e-07
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.5069794654846191,
+      "per_file_time": {
+        "mean": 0.01689931551615397,
+        "std_dev": 0.0025095656717732907
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.28528571128845215,
+      "per_file_and_rule_time": {
+        "mean": 0.0008671298215454471,
+        "std_dev": 9.498307487750364e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.08095645904541016,
+      "per_def_and_rule_time": {
+        "mean": 0.00021248414447614216,
+        "std_dev": 2.536911707160428e-07
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9611432841397347,
+      "rules_selected_ratio": 0.06781244162152064,
+      "rules_matched_ratio": 0.06781244162152064
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 571915520
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

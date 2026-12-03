@@ -1,0 +1,444 @@
+{
+  "version": "1.188.0",
+  "results": [
+    {
+      "check_id": "sg.python.jwt.security.jwt-python-none-alg",
+      "path": "app/auth.py",
+      "start": {
+        "line": 38,
+        "col": 19,
+        "offset": 1164
+      },
+      "end": {
+        "line": 38,
+        "col": 80,
+        "offset": 1225
+      },
+      "extra": {
+        "message": "Detected use of the 'none' algorithm in a JWT token. The 'none' algorithm assumes the integrity of the token has already been verified. This would allow a malicious actor to forge a JWT token that will automatically be verified. Do not explicitly use the 'none' algorithm. Instead, use an algorithm such as 'HS256'.",
+        "metadata": {
+          "cwe": [
+            "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+          ],
+          "owasp": [
+            "A03:2017 - Sensitive Data Exposure",
+            "A02:2021 - Cryptographic Failures",
+            "A04:2025 - Cryptographic Failures"
+          ],
+          "source-rule-url": "https://semgrep.dev/blog/2020/hardcoded-secrets-unverified-tokens-and-other-common-jwt-mistakes/",
+          "category": "security",
+          "technology": [
+            "jwt"
+          ],
+          "references": [
+            "https://owasp.org/Top10/A02_2021-Cryptographic_Failures"
+          ],
+          "subcategory": [
+            "vuln"
+          ],
+          "likelihood": "MEDIUM",
+          "impact": "MEDIUM",
+          "confidence": "MEDIUM"
+        },
+        "severity": "ERROR",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "sg.python.sqlalchemy.security.audit.avoid-sqlalchemy-text",
+      "path": "app/database.py",
+      "start": {
+        "line": 28,
+        "col": 25,
+        "offset": 880
+      },
+      "end": {
+        "line": 28,
+        "col": 34,
+        "offset": 889
+      },
+      "extra": {
+        "message": "sqlalchemy.text passes the constructed SQL statement to the database mostly unchanged. This means that the usual SQL injection protections are not applied and this function is vulnerable to SQL injection if user input can reach here. Use normal SQLAlchemy operators (such as `or_()`, `and_()`, etc.) to construct SQL.",
+        "metadata": {
+          "owasp": [
+            "A01:2017 - Injection",
+            "A03:2021 - Injection",
+            "A05:2025 - Injection"
+          ],
+          "cwe": [
+            "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+          ],
+          "category": "security",
+          "technology": [
+            "sqlalchemy"
+          ],
+          "confidence": "MEDIUM",
+          "references": [
+            "https://docs.sqlalchemy.org/en/14/core/tutorial.html#using-textual-sql"
+          ],
+          "cwe2022-top25": true,
+          "cwe2021-top25": true,
+          "subcategory": [
+            "audit"
+          ],
+          "likelihood": "LOW",
+          "impact": "LOW"
+        },
+        "severity": "ERROR",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "sg.python.lang.security.audit.logging.python-logger-credential-disclosure",
+      "path": "app/main.py",
+      "start": {
+        "line": 176,
+        "col": 5,
+        "offset": 4989
+      },
+      "end": {
+        "line": 176,
+        "col": 99,
+        "offset": 5083
+      },
+      "extra": {
+        "message": "Detected a python logger call with a potential hardcoded secret \"Login attempt \u2014 username: %s password: %s\" being logged. This may lead to secret credentials being exposed. Make sure that the logger is not logging  sensitive information.",
+        "metadata": {
+          "cwe": [
+            "CWE-532: Insertion of Sensitive Information into Log File"
+          ],
+          "category": "security",
+          "technology": [
+            "python"
+          ],
+          "owasp": [
+            "A09:2021 - Security Logging and Monitoring Failures",
+            "A09:2025 - Security Logging & Alerting Failures"
+          ],
+          "references": [
+            "https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures"
+          ],
+          "subcategory": [
+            "vuln"
+          ],
+          "likelihood": "LOW",
+          "impact": "MEDIUM",
+          "confidence": "MEDIUM"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "sg.python.lang.security.audit.logging.python-logger-credential-disclosure",
+      "path": "app/main.py",
+      "start": {
+        "line": 179,
+        "col": 9,
+        "offset": 5262
+      },
+      "end": {
+        "line": 183,
+        "col": 10,
+        "offset": 5409
+      },
+      "extra": {
+        "message": "Detected a python logger call with a potential hardcoded secret \"Failed login \u2014 username: '%s' password: '%s'\" being logged. This may lead to secret credentials being exposed. Make sure that the logger is not logging  sensitive information.",
+        "metadata": {
+          "cwe": [
+            "CWE-532: Insertion of Sensitive Information into Log File"
+          ],
+          "category": "security",
+          "technology": [
+            "python"
+          ],
+          "owasp": [
+            "A09:2021 - Security Logging and Monitoring Failures",
+            "A09:2025 - Security Logging & Alerting Failures"
+          ],
+          "references": [
+            "https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures"
+          ],
+          "subcategory": [
+            "vuln"
+          ],
+          "likelihood": "LOW",
+          "impact": "MEDIUM",
+          "confidence": "MEDIUM"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "sg.generic.secrets.gitleaks.generic-api-key",
+      "path": "notify/src/config.js",
+      "start": {
+        "line": 6,
+        "col": 17,
+        "offset": 224
+      },
+      "end": {
+        "line": 6,
+        "col": 45,
+        "offset": 252
+      },
+      "extra": {
+        "message": "A gitleaks generic-api-key was detected which attempts to identify hard-coded credentials.  It is not recommended to store credentials in source-code, as this risks secrets being leaked  and used by either an internal or external malicious adversary. It is recommended to use  environment variables to securely provide credentials or retrieve credentials from a  secure vault or HSM (Hardware Security Module). This rule can introduce a lot of false positives,  it is not recommended to be used in PR comments.",
+        "metadata": {
+          "likelihood": "LOW",
+          "impact": "MEDIUM",
+          "confidence": "LOW",
+          "category": "security",
+          "cwe": [
+            "CWE-798: Use of Hard-coded Credentials"
+          ],
+          "cwe2021-top25": true,
+          "cwe2022-top25": true,
+          "owasp": [
+            "A07:2021 - Identification and Authentication Failures",
+            "A07:2025 - Authentication Failures"
+          ],
+          "references": [
+            "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+          ],
+          "source-rule-url": "https://github.com/zricethezav/gitleaks/tree/master/cmd/generate/config/rules",
+          "subcategory": [
+            "vuln"
+          ],
+          "technology": [
+            "gitleaks"
+          ]
+        },
+        "severity": "INFO",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "sg.javascript.lang.correctness.useless-assignment",
+      "path": "notify/src/index.js",
+      "start": {
+        "line": 2,
+        "col": 1,
+        "offset": 36
+      },
+      "end": {
+        "line": 3,
+        "col": 45,
+        "offset": 120
+      },
+      "extra": {
+        "message": "`const` is assigned twice; the first assignment is useless",
+        "metadata": {
+          "category": "correctness",
+          "technology": [
+            "javascript"
+          ]
+        },
+        "severity": "INFO",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "sg.javascript.express.security.audit.express-check-csurf-middleware-usage",
+      "path": "notify/src/index.js",
+      "start": {
+        "line": 6,
+        "col": 7,
+        "offset": 165
+      },
+      "end": {
+        "line": 6,
+        "col": 22,
+        "offset": 180
+      },
+      "extra": {
+        "message": "A CSRF middleware was not detected in your express application. Ensure you are either using one such as `csurf` or `csrf` (see rule references) and/or you are properly doing CSRF validation in your routes with a token or cookies.",
+        "metadata": {
+          "category": "security",
+          "references": [
+            "https://www.npmjs.com/package/csurf",
+            "https://www.npmjs.com/package/csrf",
+            "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+          ],
+          "cwe": [
+            "CWE-352: Cross-Site Request Forgery (CSRF)"
+          ],
+          "owasp": [
+            "A01:2021 - Broken Access Control",
+            "A01:2025 - Broken Access Control"
+          ],
+          "technology": [
+            "javascript",
+            "typescript",
+            "express"
+          ],
+          "cwe2022-top25": true,
+          "cwe2021-top25": true,
+          "subcategory": [
+            "audit"
+          ],
+          "likelihood": "LOW",
+          "impact": "HIGH",
+          "confidence": "LOW"
+        },
+        "severity": "INFO",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    },
+    {
+      "check_id": "sg.javascript.express.security.express-data-exfiltration",
+      "path": "notify/src/index.js",
+      "start": {
+        "line": 26,
+        "col": 15,
+        "offset": 698
+      },
+      "end": {
+        "line": 26,
+        "col": 42,
+        "offset": 725
+      },
+      "extra": {
+        "message": "Depending on the context, user control data in `Object.assign` can cause web response to include data that it should not have or can lead to a mass assignment vulnerability.",
+        "metadata": {
+          "owasp": [
+            "A08:2021 - Software and Data Integrity Failures",
+            "A08:2025 - Software or Data Integrity Failures"
+          ],
+          "cwe": [
+            "CWE-915: Improperly Controlled Modification of Dynamically-Determined Object Attributes"
+          ],
+          "references": [
+            "https://en.wikipedia.org/wiki/Mass_assignment_vulnerability",
+            "https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html"
+          ],
+          "category": "security",
+          "technology": [
+            "express"
+          ],
+          "subcategory": [
+            "audit"
+          ],
+          "likelihood": "LOW",
+          "impact": "MEDIUM",
+          "confidence": "LOW"
+        },
+        "severity": "WARNING",
+        "fingerprint": "requires login",
+        "lines": "requires login",
+        "validation_state": "NO_VALIDATOR",
+        "engine_kind": "OSS"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "app/__init__.py",
+      "app/auth.py",
+      "app/config.py",
+      "app/database.py",
+      "app/main.py",
+      "app/models.py",
+      "app/share.py",
+      "notify/src/config.js",
+      "notify/src/dispatcher.js",
+      "notify/src/index.js"
+    ]
+  },
+  "time": {
+    "rules": [],
+    "rules_parse_time": 0.32624101638793945,
+    "profiling_times": {
+      "config_time": 36.253984689712524,
+      "core_time": 1.0286476612091064,
+      "ignores_time": 0.0011167526245117188,
+      "total_time": 37.292688608169556
+    },
+    "parsing_time": {
+      "total_time": 0.04463839530944824,
+      "per_file_time": {
+        "mean": 0.00014216049461607722,
+        "std_dev": 1.7669166365101446e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "scanning_time": {
+      "total_time": 0.4222114086151123,
+      "per_file_time": {
+        "mean": 0.014073713620503744,
+        "std_dev": 0.0013702346489923739
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_files": []
+    },
+    "matching_time": {
+      "total_time": 0.21248769760131836,
+      "per_file_and_rule_time": {
+        "mean": 0.000676712412743052,
+        "std_dev": 3.0577686433271568e-06
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_files": []
+    },
+    "tainting_time": {
+      "total_time": 0.04901432991027832,
+      "per_def_and_rule_time": {
+        "mean": 0.00014852827245538883,
+        "std_dev": 1.1475580073612804e-07
+      },
+      "very_slow_stats": {
+        "time_ratio": 0.0,
+        "count_ratio": 0.0
+      },
+      "very_slow_rules_on_defs": []
+    },
+    "fixpoint_timeouts": [],
+    "prefiltering": {
+      "project_level_time": 0.0,
+      "file_level_time": 0.0,
+      "rules_with_project_prefilters_ratio": 0.0,
+      "rules_with_file_prefilters_ratio": 0.9611432841397347,
+      "rules_selected_ratio": 0.06426303007659256,
+      "rules_matched_ratio": 0.06426303007659256
+    },
+    "targets": [],
+    "total_bytes": 0,
+    "max_memory_bytes": 550484928
+  },
+  "engine_requested": "OSS",
+  "skipped_rules": [],
+  "profiling_results": []
+}

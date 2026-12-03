@@ -1,0 +1,8 @@
+fastapi==0.165.0
+starlette==1.10.0
+uvicorn[standard]==0.55.0
+sqlalchemy==2.1.9
+pyjwt==2.15.1
+bcrypt==5.1.0
+httpx==0.29.0
+pytest==9.2.0

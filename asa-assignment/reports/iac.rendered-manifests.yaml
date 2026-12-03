@@ -1,0 +1,269 @@
+---
+# Source: vulntracker/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vt-api
+  namespace: vulntracker
+  labels:
+    app.kubernetes.io/name: vulntracker-api
+    app.kubernetes.io/instance: vt
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: vulntracker-0.1.0
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate   # RWO volume + SQLite: never run two pods on the same DB
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vulntracker-api
+      app.kubernetes.io/instance: vt
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: vulntracker-api
+        app.kubernetes.io/instance: vt
+    spec:
+      serviceAccountName: vt-api
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: "ghcr.io/example/vulntracker-api@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          env:
+            - name: APP_ENV
+              value: production
+            - name: DATABASE_URL
+              value: sqlite:////data/vulntracker.db
+            - name: JWT_SECRET_KEY_FILE
+              value: /var/run/secrets/vulntracker/jwt_secret_key
+            - name: PUBLIC_BASE_URL
+              value: "https://vulntracker.example.com"
+            - name: CORS_ALLOWED_ORIGINS
+              value: ""
+            - name: NOTIFY_SERVICE_URL
+              value: "http://vulntracker-notify:3001"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            privileged: false
+            runAsNonRoot: true
+            runAsUser: 10001
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            limits:
+              cpu: 500m
+              ephemeral-storage: 100Mi
+              memory: 256Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+            - name: secrets
+              mountPath: /var/run/secrets/vulntracker
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: vt-api-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 50Mi
+        - name: secrets
+          secret:
+            secretName: vt-api-secrets
+            defaultMode: 0400
+---
+# Source: vulntracker/templates/externalsecret.yaml
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: vt-api
+  namespace: vulntracker
+  labels:
+    app.kubernetes.io/name: vulntracker-api
+    app.kubernetes.io/instance: vt
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: vulntracker-0.1.0
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  target:
+    name: vt-api-secrets
+    creationPolicy: Owner
+  data:
+    - secretKey: jwt_secret_key
+      remoteRef:
+        key: prod/vulntracker/api
+        property: jwt_secret_key
+---
+# Source: vulntracker/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vt-api
+  namespace: vulntracker
+  labels:
+    app.kubernetes.io/name: vulntracker-api
+    app.kubernetes.io/instance: vt
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: vulntracker-0.1.0
+  annotations:
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    # Coarse brute-force brake in front of /auth/login and /share/*.
+    nginx.ingress.kubernetes.io/limit-rps: "10"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: ["vulntracker.example.com"]
+      secretName: vulntracker-tls
+  rules:
+    - host: "vulntracker.example.com"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: vt-api
+                port:
+                  name: http
+---
+# Source: vulntracker/templates/networkpolicy.yaml
+# Default deny for the API pods, then open only what is needed:
+#   in:  port 8000 from the ingress controller namespace
+#   out: DNS, and the notify service on 3001
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vt-api
+  namespace: vulntracker
+  labels:
+    app.kubernetes.io/name: vulntracker-api
+    app.kubernetes.io/instance: vt
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: vulntracker-0.1.0
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: vulntracker-api
+      app.kubernetes.io/instance: vt
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8000
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: vulntracker-notify
+      ports:
+        - protocol: TCP
+          port: 3001
+---
+# Source: vulntracker/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vt-api-data
+  namespace: vulntracker
+  labels:
+    app.kubernetes.io/name: vulntracker-api
+    app.kubernetes.io/instance: vt
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: vulntracker-0.1.0
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+# Source: vulntracker/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: vt-api
+  namespace: vulntracker
+  labels:
+    app.kubernetes.io/name: vulntracker-api
+    app.kubernetes.io/instance: vt
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: vulntracker-0.1.0
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: vulntracker-api
+    app.kubernetes.io/instance: vt
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+      protocol: TCP
+---
+# Source: vulntracker/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: vt-api
+  namespace: vulntracker
+  labels:
+    app.kubernetes.io/name: vulntracker-api
+    app.kubernetes.io/instance: vt
+    app.kubernetes.io/version: "1.0.0"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: vulntracker-0.1.0
+# The API never talks to the Kubernetes API, so it gets no token.
+automountServiceAccountToken: false

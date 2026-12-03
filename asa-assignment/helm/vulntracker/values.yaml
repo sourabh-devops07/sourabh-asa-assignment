@@ -1,0 +1,54 @@
+# Image is referenced by digest so what was scanned is exactly what runs.
+# CI fills this in after the build + Trivy scan pass.
+image:
+  repository: ghcr.io/example/vulntracker-api
+  digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  pullPolicy: IfNotPresent
+
+# SQLite on a single volume => one replica only. Moving to Postgres/RDS is in
+# docs/remediation-plan.md; after that, raise replicas and drop the PVC.
+replicaCount: 1
+
+config:
+  publicBaseUrl: "https://vulntracker.example.com"
+  corsAllowedOrigins: ""
+  notifyServiceUrl: "http://vulntracker-notify:3001"
+
+service:
+  port: 8000
+
+ingress:
+  enabled: true
+  className: nginx
+  host: vulntracker.example.com
+  tlsSecretName: vulntracker-tls
+
+# Secrets are never in this chart. External Secrets Operator pulls them from
+# AWS Secrets Manager and writes a Kubernetes Secret that the pod mounts as a
+# read-only file.
+externalSecret:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: aws-secrets-manager
+  refreshInterval: 1h
+  remoteKey: prod/vulntracker/api   # JSON secret with a "jwt_secret_key" property
+
+networkPolicy:
+  # Namespace label of the ingress controller allowed to reach the pods.
+  ingressControllerNamespace: ingress-nginx
+  # Labels of the notify service pods the API may call.
+  notifyPodLabels:
+    app.kubernetes.io/name: vulntracker-notify
+
+persistence:
+  size: 1Gi
+  storageClassName: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+    ephemeral-storage: 100Mi
